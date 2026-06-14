@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+.env.*
+!.env.cpanel.example
+media/avatars/
+media/logo/
+staticfiles/
+.DS_Store
+.playwright-cli/
+output/
+tmp/
+dist/
+.pytest_cache/
+.coverage

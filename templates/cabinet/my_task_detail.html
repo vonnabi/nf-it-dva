@@ -1,0 +1,60 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}{{ a.task.title }}{% endblock %}
+{% block heading %}{{ a.task.title }}{% endblock %}
+{% block content %}
+<div class="card task-head">
+  <span class="prio prio--{{ a.task.priority }}">{{ a.task.get_priority_display }}</span>
+  {% if a.task.deadline %}<span class="meta">до {{ a.task.deadline|date:"d.m.Y" }}</span>{% endif %}
+  <span class="meta">від {{ a.task.author.display_name }}</span>
+  {% if a.task.description %}<p class="task-desc">{{ a.task.description|linebreaksbr }}</p>{% endif %}
+</div>
+
+<div class="card">
+  <div class="progress-line">
+    <div class="bar bar--lg"><i id="bar" style="width:{{ a.progress }}%"></i></div>
+    <b id="pct">{{ a.progress }}%</b>
+  </div>
+  <p class="hint" id="doneMsg" {% if not a.is_completed %}hidden{% endif %}>Завдання виконано — адміністратор уже бачить результат.</p>
+  <ul class="checklist" id="checklist">
+    {% for item in a.items.all %}
+    <li>
+      <label class="check {% if item.is_checked %}done{% endif %}" data-id="{{ item.pk }}">
+        <input type="checkbox" {% if item.is_checked %}checked{% endif %}>
+        <span class="box"></span>
+        <span class="txt">{{ item.text }}</span>
+      </label>
+    </li>
+    {% empty %}<li class="hint">Чекліста немає — повідомте адміністратору про виконання нижче.</li>{% endfor %}
+  </ul>
+</div>
+
+<div class="card">
+  <h3>Зворотний зв’язок з адміністратором</h3>
+  <div class="thread">
+    {% for f in a.feedback.all %}
+    <div class="msg {% if f.author == user %}msg--mine{% endif %}"><b>{{ f.author.display_name }}:</b> {{ f.text }} <span class="meta">{{ f.created_at|date:"d.m H:i" }}</span></div>
+    {% empty %}<p class="hint">Виникло запитання або проблема — напишіть, адміністратор отримає сповіщення.</p>
+    {% endfor %}
+  </div>
+  <form method="post" class="form form--reply">
+    {% csrf_token %}
+    <input type="text" name="text" aria-label="Повідомлення адміністратору" placeholder="Написати адміністратору…" required>
+    <button class="btn btn--primary btn--sm" type="submit">Надіслати</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+document.querySelectorAll('.check[data-id]').forEach(label => {
+  label.querySelector('input').addEventListener('change', async () => {
+    const r = await fetch(`/cabinet/check/${label.dataset.id}/`, {method: 'POST', headers: {'X-CSRFToken': csrf}});
+    const d = await r.json();
+    label.classList.toggle('done', d.checked);
+    document.getElementById('bar').style.width = d.progress + '%';
+    document.getElementById('pct').textContent = d.progress + '%';
+    document.getElementById('doneMsg').hidden = !d.completed;
+  });
+});
+</script>
+{% endblock %}

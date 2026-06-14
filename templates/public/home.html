@@ -1,0 +1,182 @@
+{% extends 'public/base.html' %}
+{% block content %}
+<section class="hero hero--studio">
+  <div class="hero__glow hero__glow--1"></div>
+  <div class="hero__glow hero__glow--2"></div>
+  <div class="container hero__layout">
+    <div class="hero__inner">
+      <p class="hero__badge"><span></span> {{ t.home_badge }}</p>
+      <h1>{{ t.hero_h1_pre }} <em>{{ t.hero_h1_em }}</em></h1>
+      <p class="hero__sub">{{ t.hero_sub }}</p>
+      <div class="hero__actions">
+        <a href="{% url 'contacts' %}" class="btn btn--primary">{{ t.hero_btn_start }} <b>↗</b></a>
+        <a href="{% url 'portfolio' %}" class="btn btn--ghost">{{ t.hero_btn_cases }}</a>
+      </div>
+      <div class="hero__stats">
+        <div><b>120+</b><span>{{ t.hero_stat_releases }}</span></div>
+        <div><b>{{ t.hero_stat_years }}</b><span>{{ t.hero_stat_expertise }}</span></div>
+        <div><b>4.9</b><span>{{ t.hero_stat_rating }}</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-visual__grid"></div>
+      <div class="orbit orbit--one"><i></i></div>
+      <div class="orbit orbit--two"><i></i></div>
+      <div class="hero-visual__core">
+        {% if site.logo %}
+        <img class="hero-visual__logo" src="{{ site.logo.url }}" alt="">
+        {% else %}
+        <span>NF</span>
+        {% endif %}
+        <small>{{ t.home_idea_impact }}</small>
+      </div>
+      <div class="floating-tag floating-tag--web">WEB / 01</div>
+      <div class="floating-tag floating-tag--ai">AI / 02</div>
+      <div class="floating-tag floating-tag--ux">UX / 03</div>
+      <div class="signal-card">
+        <span>{{ t.home_velocity }}</span>
+        <b>+42%</b>
+        <i><em></em></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker"><div class="ticker__track">
+  {% for s in services %}<span>{{ s.title }}</span>{% endfor %}
+  <span>{{ t.home_ticker_support }}</span><span>{{ t.home_ticker_terms }}</span>
+  {% for s in services %}<span>{{ s.title }}</span>{% endfor %}
+  <span>{{ t.home_ticker_support }}</span><span>{{ t.home_ticker_terms }}</span>
+</div></div>
+
+<section class="section services-showcase">
+  <div class="container">
+    <div class="services-showcase__head">
+      <div>
+        <span class="section-kicker">{{ t.home_svc_kicker }}</span>
+        <h2>{{ t.home_svc_title }}</h2>
+      </div>
+      <p>{{ t.home_svc_lead }}</p>
+      <a href="{% url 'services' %}" class="services-showcase__all">{{ t.home_svc_all }} <i>↗</i></a>
+    </div>
+    <div class="services-grid">
+      {% for s in services %}
+      <a href="{% url 'service_detail' s.slug %}" class="service-tile service-tile--{{ s.category }}">
+        <div class="service-tile__visual">
+          <span class="service-tile__orb"></span>
+          <span class="service-tile__line service-tile__line--one"></span>
+          <span class="service-tile__line service-tile__line--two"></span>
+          <span class="service-tile__icon">{{ s.icon }}</span>
+          <span class="service-tile__signal"><i></i> {{ t.common_online }}</span>
+        </div>
+        <div class="service-tile__content">
+          <div class="service-tile__meta">
+            <span>0{{ forloop.counter }}</span>
+            <span>{{ s.cat_label }}</span>
+          </div>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.short }}</p>
+          <div class="service-tile__tags">
+            {% for tech in s.tech_list|slice:":3" %}<span>{{ tech }}</span>{% endfor %}
+          </div>
+          <div class="service-tile__bottom">
+            {% if s.price_from %}<span><small>{{ t.common_start_from }}</small>{{ s.price_from }}</span>{% endif %}
+            <b>{{ t.common_more }} <i>↗</i></b>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if cases %}
+<section class="section section--alt">
+  <div class="container">
+    <div class="section__head">
+      <h2>{{ t.home_cases_title }}</h2>
+      <a href="{% url 'portfolio' %}" class="link-arrow">{{ t.home_cases_all }}</a>
+    </div>
+    <div class="grid grid--3">
+      {% for c in cases %}
+      <div class="card card--case">
+        {% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.title }}" loading="lazy">{% else %}<div class="card__cover">{{ c.title|first }}</div>{% endif %}
+        <div class="card__body">
+          <span class="chip">{{ c.service.title }}</span>
+          <h3>{{ c.title }}</h3>
+          <p>{{ c.result|default:c.description|truncatechars:90 }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if posts %}
+<section class="section home-journal">
+  <div class="container">
+    <div class="editorial-head home-journal__head">
+      <div><span class="section-kicker">NF IT Journal</span><h2>{{ t.home_journal_title|safe }}</h2></div>
+      <div class="home-journal__intro">
+        <p>{{ t.home_journal_lead }}</p>
+        <a href="{% url 'blog' %}" class="services-showcase__all">{{ t.home_journal_all }} <i>↗</i></a>
+      </div>
+    </div>
+    <div class="articles-grid home-journal__grid">
+      {% for p in posts %}
+      <a href="{% url 'post_detail' p.slug %}" class="article-card article-card--{{ p.slug }}">
+        <div class="blog-visual blog-visual--{{ p.slug }}">
+          {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.title }}">{% endif %}
+          <span>0{{ forloop.counter }} / JOURNAL</span>
+          <div class="blog-visual__device"><i></i><i></i><i></i></div>
+        </div>
+        <div class="article-card__content">
+          <div class="article-meta"><span>{{ p.created_at|date:"d.m.Y" }}</span><span>{{ t.home_read_min }}</span></div>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.excerpt }}</p>
+          <b>{{ t.common_read }} <i>↗</i></b>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section cta cta--studio">
+  <div class="container">
+    <div class="cta__inner">
+      <div class="cta__copy">
+        <span class="section-kicker">{{ t.home_cta_kicker }}</span>
+        <h2>{{ t.home_cta_title|safe }}</h2>
+        <p>{{ t.home_cta_lead }}</p>
+        <div class="cta__steps">
+          <span><i>01</i> {{ t.home_cta_step1 }}</span>
+          <span><i>02</i> {{ t.home_cta_step2 }}</span>
+          <span><i>03</i> {{ t.home_cta_step3 }}</span>
+        </div>
+      </div>
+      <div class="cta__panel">
+        <div class="cta__panel-head">
+          <span><i></i> {{ t.home_cta_newlead }}</span>
+          <small>{{ t.home_cta_within_hour }}</small>
+        </div>
+        <form method="post" action="{% url 'lead_submit' %}" class="form cta__form">
+          {% csrf_token %}
+          <label><span>{{ t.home_cta_name }}</span>{{ form.name }}</label>
+          <label><span>{{ t.home_cta_phone }}</span>{{ form.phone }}</label>
+          <button class="cta__submit" type="submit">
+            <span>{{ t.home_cta_submit }}</span><i>↗</i>
+          </button>
+        </form>
+        <p class="cta__privacy">{{ t.home_cta_privacy }}</p>
+      </div>
+      <div class="cta__radar" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span>NF</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

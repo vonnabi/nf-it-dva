@@ -1,0 +1,15 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Вхідні{% endblock %}
+{% block heading %}Вхідні від працівників{% endblock %}
+{% block content %}
+{% for f in feedback %}
+<a class="card msg-row {% if f.pk in unread_ids %}msg-row--new{% endif %}" href="{% url 'task_detail' f.assignment.task_id %}">
+  {% if f.author.avatar %}<img class="avatar avatar--sm" src="{{ f.author.avatar.url }}" alt="">{% else %}<div class="avatar avatar--sm">{{ f.author.initials }}</div>{% endif %}
+  <div class="msg-row__body">
+    <b>{{ f.author.display_name }}</b> <span class="meta">щодо завдання «{{ f.assignment.task.title }}» · {{ f.created_at|date:"d.m.Y H:i" }}</span>
+    <p>{{ f.text }}</p>
+  </div>
+  {% if f.pk in unread_ids %}<span class="dot"></span>{% endif %}
+</a>
+{% empty %}<div class="empty">Повідомлень поки немає.</div>{% endfor %}
+{% endblock %}

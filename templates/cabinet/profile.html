@@ -1,0 +1,42 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Мій профіль{% endblock %}
+{% block heading %}Мій профіль{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="card form form--narrow">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+
+  <p class="meta">Логін: <b>{{ user.username }}</b> · {{ user.get_role_display }}</p>
+
+  <label>Фотографія</label>
+  {% include 'cabinet/_avatar_field.html' %}
+
+  {% if is_admin %}
+  <div class="form-row">
+    <label>{{ form.first_name.label }}
+      {% if form.first_name.errors %}<div class="alert">{{ form.first_name.errors.0 }}</div>{% endif %}
+      {{ form.first_name }}
+    </label>
+    <label>{{ form.last_name.label }}
+      {% if form.last_name.errors %}<div class="alert">{{ form.last_name.errors.0 }}</div>{% endif %}
+      {{ form.last_name }}
+    </label>
+  </div>
+
+  <label>{{ form.position.label }}
+    {% if form.position.errors %}<div class="alert">{{ form.position.errors.0 }}</div>{% endif %}
+    {{ form.position }}
+  </label>
+
+  <label>{{ form.new_password.label }}
+    {% if form.new_password.errors %}<div class="alert">{{ form.new_password.errors.0 }}</div>{% endif %}
+    {{ form.new_password }}
+    <span class="hint">{{ form.new_password.help_text }}</span>
+  </label>
+  {% else %}
+  <p class="hint">Ім’я, посаду й логін може змінити адміністратор. Ви можете оновити лише фотографію.</p>
+  {% endif %}
+
+  <button class="btn btn--primary" type="submit">Зберегти</button>
+</form>
+{% endblock %}

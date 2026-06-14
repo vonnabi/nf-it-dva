@@ -1,0 +1,44 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вхід — {{ site_config.site_name }}</title>
+  <meta name="theme-color" content="#070711">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/cabinet.css' %}">
+</head>
+<body class="login-page">
+  <details class="lang login-lang">
+    <summary class="lang__btn" aria-label="{{ t.common_language }}">
+      <span class="lang__flag">{{ current_lang_flag }}</span><span class="lang__code">{{ current_lang|upper }}</span><i class="lang__caret" aria-hidden="true">▾</i>
+    </summary>
+    <div class="lang__menu">
+      {% for code, name, flag in languages %}
+      <a class="lang__item{% if code == current_lang %} is-active{% endif %}" href="{% url 'set_language' %}?lang={{ code }}&next={{ request.get_full_path|urlencode }}">
+        <span class="lang__flag">{{ flag }}</span>{{ name }}
+      </a>
+      {% endfor %}
+    </div>
+  </details>
+  <div class="hero__glow hero__glow--1"></div>
+  <div class="login-card">
+    <a href="/" class="logo">{% if site_config.logo %}<img src="{{ site_config.logo.url }}" alt="">{% else %}<span class="logo__mark"><i></i><i></i></span>{% endif %}<span>{{ site_config.site_name }}</span></a>
+    <span class="login-kicker">SECURE WORKSPACE · 2026</span>
+    <h1>Особистий<br><em>кабінет.</em></h1>
+    <p class="login-sub">Єдиний простір команди для завдань, прогресу та зворотного зв’язку.</p>
+    {% if form.errors %}<div class="alert">Неправильний логін або пароль.</div>{% endif %}
+    <form method="post" class="form">
+      {% csrf_token %}
+      <input type="text" name="username" placeholder="Логін" autocomplete="username" spellcheck="false" aria-label="Логін" required>
+      <input type="password" name="password" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль" required>
+      <button class="cta__submit" type="submit"><span>Увійти до системи</span><i>↗</i></button>
+    </form>
+    <a class="login-back" href="/">← На сайт</a>
+  </div>
+</body>
+</html>

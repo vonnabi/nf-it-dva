@@ -1,0 +1,64 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ t.nav_contacts }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="inner-hero inner-hero--contacts">
+  <div class="container inner-hero__grid">
+    <div>
+      <span class="section-kicker">{{ t.ct_kicker }}</span>
+      <h1>{{ t.ct_title|safe }}</h1>
+      <p>{{ t.ct_lead }}</p>
+    </div>
+    <div class="contact-radar" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <span><b></b> {{ t.ct_online }}</span>
+      <small>BERLIN · 52.52° N</small>
+    </div>
+  </div>
+</section>
+
+<section class="section contact-hub"><div class="container">
+  <div class="contact-hub__grid">
+    <div class="contact-channels">
+      <div class="contact-channels__head"><span>{{ t.ct_channels }}</span><small>{{ t.ct_choose }}</small></div>
+      {% for p in site_phones %}
+      <a class="contact-channel" href="tel:{{ p.tel_href }}">
+        <span class="contact-channel__icon">TEL</span>
+        <div><small>{{ p.label|default:t.ct_phone_label }}</small><b>{{ p.number }}</b></div><i>↗</i>
+      </a>
+      {% endfor %}
+      {% if site.email %}
+      <a class="contact-channel contact-channel--cyan" href="mailto:{{ site.email }}">
+        <span class="contact-channel__icon">EML</span>
+        <div><small>{{ t.ct_email_label }}</small><b>{{ site.email }}</b></div><i>↗</i>
+      </a>
+      {% endif %}
+      {% if site.telegram %}
+      <a class="contact-channel contact-channel--blue" href="https://t.me/{{ site.telegram }}" target="_blank" rel="noopener">
+        <span class="contact-channel__icon">TG</span>
+        <div><small>{{ t.ct_tg_label }}</small><b>@{{ site.telegram }}</b></div><i>↗</i>
+      </a>
+      {% endif %}
+      <div class="contact-availability">
+        <span><i></i> {{ t.ct_available }}</span>
+        <p>{{ t.ct_hours|safe }}</p>
+      </div>
+    </div>
+
+    <div class="contact-form-card">
+      <div class="contact-form-card__head">
+        <div><span class="section-kicker">{{ t.ct_newproject }}</span><h2>{{ t.ct_form_title|safe }}</h2></div>
+        <b>01</b>
+      </div>
+      <form method="post" class="form contact-form-modern">
+        {% csrf_token %}
+        <label><span>{{ t.ct_f_name }}</span>{{ form.name }}</label>
+        <label><span>{{ t.ct_f_phone }}</span>{{ form.phone }}</label>
+        <label><span>{{ t.ct_f_email }}</span>{{ form.email }}</label>
+        <label><span>{{ t.ct_f_service }}</span>{{ form.service }}</label>
+        <label class="contact-form-modern__wide"><span>{{ t.ct_f_message }}</span>{{ form.message }}</label>
+        <button class="cta__submit contact-form-modern__wide" type="submit"><span>{{ t.ct_submit }}</span><i>↗</i></button>
+      </form>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

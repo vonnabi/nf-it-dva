@@ -1,0 +1,32 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ t.pf_head_title }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><h1>{{ t.pf_head_title }}</h1><p>{{ t.pf_head_lead }}</p></div></section>
+<section class="section"><div class="container">
+  <div class="filter" id="filter">
+    <button class="chip chip--btn active" data-f="all">{{ t.pf_all }}</button>
+    {% for s in services %}<button class="chip chip--btn" data-f="s{{ s.pk }}">{{ s.title }}</button>{% endfor %}
+  </div>
+  <div class="grid grid--3" id="cases">
+    {% for c in cases %}
+    <div class="card card--case" data-s="s{{ c.service_id }}">
+      {% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.title }}" loading="lazy">{% else %}<div class="card__cover">{{ c.title|first }}</div>{% endif %}
+      <div class="card__body">
+        <span class="chip">{{ c.service.title }} · {{ c.year }}</span>
+        <h3>{{ c.title }}</h3>
+        <p>{{ c.description|truncatechars:120 }}</p>
+        {% if c.result %}<p class="card__result">📈 {{ c.result }}</p>{% endif %}
+      </div>
+    </div>
+    {% empty %}<p>{{ t.pf_empty }}</p>{% endfor %}
+  </div>
+</div></section>
+<script>
+document.getElementById('filter').addEventListener('click', e => {
+  const btn = e.target.closest('[data-f]'); if (!btn) return;
+  document.querySelectorAll('#filter .chip--btn').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('#cases [data-s]').forEach(c =>
+    c.style.display = (btn.dataset.f === 'all' || c.dataset.s === btn.dataset.f) ? '' : 'none');
+});
+</script>
+{% endblock %}

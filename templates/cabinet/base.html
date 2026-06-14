@@ -1,0 +1,88 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Кабінет{% endblock %} — {{ site.site_name }}</title>
+  <meta name="theme-color" content="#070711">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/cabinet.css' %}">
+</head>
+<body class="cab">
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="logo sidebar__logo">
+    {% if site.logo %}<img src="{{ site.logo.url }}" alt="">{% else %}<span class="logo__mark"><i></i><i></i></span>{% endif %}
+    <span>{{ site.site_name }}</span><small>workspace</small>
+  </a>
+  <div class="sidebar__label">Робочий простір</div>
+  <nav class="sidebar__nav">
+    {% if user.is_admin_role %}
+      <a href="{% url 'task_list' %}" class="{% if request.resolver_match.url_name == 'task_list' or request.resolver_match.url_name == 'task_detail' %}active{% endif %}"><i>01</i><span>Завдання</span></a>
+      <a href="{% url 'task_create' %}" class="{% if request.resolver_match.url_name == 'task_create' %}active{% endif %}"><i>02</i><span>Нове завдання</span></a>
+      <a href="{% url 'inbox' %}" class="{% if request.resolver_match.url_name == 'inbox' %}active{% endif %}"><i>03</i><span>Вхідні</span></a>
+      <a href="{% url 'autotasks' %}" class="{% if request.resolver_match.url_name == 'autotasks' %}active{% endif %}"><i>AI</i><span>Автозавдання</span></a>
+      <a href="{% url 'team' %}" class="{% if request.resolver_match.url_name == 'team' or request.resolver_match.url_name == 'employee_edit' %}active{% endif %}"><i>04</i><span>Команда</span></a>
+      <a href="{% url 'blog_admin' %}" class="{% if request.resolver_match.url_name == 'blog_admin' or request.resolver_match.url_name == 'blog_create' or request.resolver_match.url_name == 'blog_edit' %}active{% endif %}"><i>05</i><span>Блог</span></a>
+      <a href="{% url 'autoblog' %}" class="{% if request.resolver_match.url_name == 'autoblog' %}active{% endif %}"><i>AI</i><span>Автоблог</span></a>
+      <a href="{% url 'site_settings' %}" class="{% if request.resolver_match.url_name == 'site_settings' %}active{% endif %}"><i>06</i><span>Налаштування сайту</span></a>
+      <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i>07</i><span>Мій профіль</span></a>
+    {% else %}
+      <a href="{% url 'my_tasks' %}" class="{% if request.resolver_match.url_name == 'my_tasks' or request.resolver_match.url_name == 'my_task_detail' %}active{% endif %}"><i>01</i><span>Мої завдання</span></a>
+      <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i>02</i><span>Мій профіль</span></a>
+    {% endif %}
+  </nav>
+  <div class="sidebar__system"><span><i></i> SYSTEM ONLINE</span><small>{% now "H:i" %} · BERLIN</small></div>
+  <div class="sidebar__user">
+    <a class="sidebar__user-link" href="{% url 'profile' %}" title="Мій профіль">
+      {% if user.avatar %}<img class="avatar avatar--sm" src="{{ user.avatar.url }}" alt="">{% else %}<div class="avatar avatar--sm">{{ user.initials }}</div>{% endif %}
+      <div><b>{{ user.display_name }}</b><span>{{ user.get_role_display }}</span></div>
+    </a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="sidebar__exit" title="Вийти">⎋</button></form>
+  </div>
+</aside>
+
+<div class="cab__main">
+  <header class="cab__top">
+    <button class="burger" id="cabBurger" aria-label="Меню"><span></span><span></span><span></span></button>
+    <div class="cab__heading"><span>NF / WORKSPACE</span><h1>{% block heading %}{% endblock %}</h1></div>
+    <div class="cab__top-right">
+      {% block top_actions %}{% endblock %}
+      <details class="lang">
+        <summary class="lang__btn" aria-label="{{ t.common_language }}">
+          <span class="lang__flag">{{ current_lang_flag }}</span><span class="lang__code">{{ current_lang|upper }}</span><i class="lang__caret" aria-hidden="true">▾</i>
+        </summary>
+        <div class="lang__menu">
+          {% for code, name, flag in languages %}
+          <a class="lang__item{% if code == current_lang %} is-active{% endif %}" href="{% url 'set_language' %}?lang={{ code }}&next={{ request.get_full_path|urlencode }}">
+            <span class="lang__flag">{{ flag }}</span>{{ name }}
+          </a>
+          {% endfor %}
+        </div>
+      </details>
+    </div>
+  </header>
+  {% if messages %}<div class="toasts" aria-live="polite">{% for m in messages %}<div class="toast">{{ m }}</div>{% endfor %}</div>{% endif %}
+  <div class="cab__content">{% block content %}{% endblock %}</div>
+</div>
+
+<script>
+  const cabBurger = document.getElementById('cabBurger'), sidebar = document.getElementById('sidebar');
+  cabBurger.addEventListener('click', () => { sidebar.classList.toggle('open'); cabBurger.classList.toggle('open'); });
+  document.querySelectorAll('.toast').forEach(t => setTimeout(() => t.classList.add('hide'), 4000));
+  document.querySelectorAll('.file-picker__input').forEach(input => {
+    const fileName = input.closest('.file-picker').querySelector('[data-file-name]');
+    const emptyText = fileName.textContent;
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      fileName.textContent = file ? file.name : emptyText;
+      fileName.classList.toggle('is-selected', Boolean(file));
+    });
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

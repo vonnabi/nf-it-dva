@@ -1,0 +1,144 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Завдання{% endblock %}
+{% block heading %}Завдання{% endblock %}
+{% block top_actions %}<a href="{% url 'task_create' %}" class="btn btn--primary btn--sm">+ Нове завдання</a>{% endblock %}
+{% block content %}
+<div class="stat-row">
+  <div class="stat"><b>{{ stats.total }}</b><span>усього завдань</span></div>
+  <div class="stat"><b>{{ stats.done }}</b><span>виконано</span></div>
+  <div class="stat {% if stats.overdue %}stat--bad{% endif %}"><b>{{ stats.overdue }}</b><span>прострочено</span></div>
+  <div class="stat"><b>{{ employees.count }}</b><span>працівників</span></div>
+  {% if unread_fb %}<a class="stat stat--accent" href="{% url 'inbox' %}"><b>{{ unread_fb }}</b><span>нових повідомлень</span></a>{% endif %}
+</div>
+
+<form class="task-filters" method="get">
+  <label class="task-search">
+    <span>⌕</span>
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Знайти завдання">
+  </label>
+  <select name="status" aria-label="Статус">
+    <option value="all" {% if filters.status == 'all' %}selected{% endif %}>Усі статуси</option>
+    <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Активні</option>
+    <option value="done" {% if filters.status == 'done' %}selected{% endif %}>Виконані</option>
+    <option value="overdue" {% if filters.status == 'overdue' %}selected{% endif %}>Прострочені</option>
+  </select>
+  <select name="priority" aria-label="Пріоритет">
+    <option value="">Будь-який пріоритет</option>
+    <option value="low" {% if filters.priority == 'low' %}selected{% endif %}>Низький</option>
+    <option value="medium" {% if filters.priority == 'medium' %}selected{% endif %}>Середній</option>
+    <option value="high" {% if filters.priority == 'high' %}selected{% endif %}>Високий</option>
+    <option value="urgent" {% if filters.priority == 'urgent' %}selected{% endif %}>Терміновий</option>
+  </select>
+  <select name="employee" aria-label="Працівник">
+    <option value="">Усі працівники</option>
+    {% for employee in employees %}
+      <option value="{{ employee.pk }}" {% if filters.employee == employee.pk|stringformat:"s" %}selected{% endif %}>{{ employee.display_name }}</option>
+    {% endfor %}
+  </select>
+  <button class="filter-submit" type="submit">Застосувати</button>
+  {% if filters.q or filters.priority or filters.employee or filters.status != 'all' %}
+    <a class="filter-reset" href="{% url 'task_list' %}">Скинути</a>
+  {% endif %}
+</form>
+
+<form method="post" action="{% url 'task_bulk_action' %}" class="bulk-form" id="adminBulkForm">
+  {% csrf_token %}
+  <div class="task-list-head">
+    <label class="select-all">
+      <input type="checkbox" data-select-all>
+      <span class="bulk-check"></span>
+      <b>Обрати всі завдання</b>
+    </label>
+    <span>{{ active_tasks|length }} активних</span>
+  </div>
+
+  <div class="bulk-actions" data-bulk-actions>
+    <span><b data-selected-count>0</b> обрано</span>
+    <button type="submit" name="action" value="complete" class="bulk-action bulk-action--complete">✓ Виконано</button>
+    <button type="submit" name="action" value="delete" class="bulk-action bulk-action--delete" data-confirm-delete>Видалити</button>
+  </div>
+
+  <div class="task-stack">
+    {% for t in active_tasks %}
+      <div class="task-select-row">
+        <label class="row-selector" title="Обрати завдання">
+          <input type="checkbox" name="tasks" value="{{ t.pk }}" data-task-check>
+          <span class="bulk-check"></span>
+        </label>
+        <a class="task-row {% if t.is_overdue %}task-row--overdue{% endif %}" href="{% url 'task_detail' t.pk %}">
+          <div class="task-row__main">
+            <b>{{ t.title }}{% if t.created_by_ai %} <span class="ai-badge">AI</span>{% endif %}</b>
+            <span class="task-row__meta">
+              <span class="prio prio--{{ t.priority }}">{{ t.get_priority_display }}</span>
+              {% if t.deadline %} · до {{ t.deadline|date:"d.m.Y" }}{% endif %}
+              · {{ t.assignments.count }}
+              {% if t.assignments.count == 1 %}виконавець{% else %}виконавців{% endif %}
+            </span>
+          </div>
+          <div class="task-row__progress">
+            <div class="bar"><i style="width:{{ t.total_progress }}%"></i></div>
+            <span>{{ t.total_progress }}%</span>
+          </div>
+        </a>
+      </div>
+    {% empty %}
+      <div class="empty">Активних завдань за обраними фільтрами немає.</div>
+    {% endfor %}
+  </div>
+
+  {% if done_tasks %}
+    <details class="completed-menu" open>
+      <summary>
+        <span><i>✓</i> Виконані завдання</span>
+        <b>{{ done_tasks|length }}</b>
+      </summary>
+      <div class="completed-menu__body">
+        {% for t in done_tasks %}
+          <div class="task-select-row">
+            <label class="row-selector" title="Обрати завдання">
+              <input type="checkbox" name="tasks" value="{{ t.pk }}" data-task-check>
+              <span class="bulk-check"></span>
+            </label>
+            <a class="task-row task-row--done" href="{% url 'task_detail' t.pk %}">
+              <div class="task-row__main">
+                <b>{{ t.title }}</b>
+                <span class="task-row__meta">
+                  {{ t.assignments.count }}
+                  {% if t.assignments.count == 1 %}виконавець{% else %}виконавців{% endif %}
+                  · виконано
+                </span>
+              </div>
+              <span class="task-row__check">✓</span>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </details>
+  {% endif %}
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const bulkForm = document.getElementById('adminBulkForm');
+const taskChecks = [...bulkForm.querySelectorAll('[data-task-check]')];
+const selectAll = bulkForm.querySelector('[data-select-all]');
+const bulkActions = bulkForm.querySelector('[data-bulk-actions]');
+const selectedCount = bulkForm.querySelector('[data-selected-count]');
+
+function syncBulkActions() {
+  const checked = taskChecks.filter(input => input.checked).length;
+  selectedCount.textContent = checked;
+  bulkActions.classList.toggle('is-visible', checked > 0);
+  selectAll.checked = taskChecks.length > 0 && checked === taskChecks.length;
+  selectAll.indeterminate = checked > 0 && checked < taskChecks.length;
+}
+selectAll.addEventListener('change', () => {
+  taskChecks.forEach(input => { input.checked = selectAll.checked; });
+  syncBulkActions();
+});
+taskChecks.forEach(input => input.addEventListener('change', syncBulkActions));
+bulkForm.querySelector('[data-confirm-delete]').addEventListener('click', event => {
+  if (!confirm('Видалити обрані завдання без можливості відновлення?')) event.preventDefault();
+});
+</script>
+{% endblock %}

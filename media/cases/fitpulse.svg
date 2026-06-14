@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" font-family="Arial,sans-serif">
+<rect width="800" height="450" fill="#101521"/>
+<circle cx="650" cy="100" r="180" fill="#16203A" opacity="0.6"/>
+<rect x="300" y="30" width="200" height="400" rx="28" fill="#0B0F18" stroke="#2A3650" stroke-width="3"/>
+<rect x="370" y="44" width="60" height="8" rx="4" fill="#2A3650"/>
+<text x="322" y="92" fill="#EFF3F8" font-size="14" font-weight="bold">Привіт, Андрію 👋</text>
+<text x="322" y="110" fill="#8E9AAD" font-size="9">вівторок, тренування ніг</text>
+<circle cx="400" cy="190" r="52" fill="none" stroke="#1E2A44" stroke-width="10"/>
+<circle cx="400" cy="190" r="52" fill="none" stroke="#FF7A59" stroke-width="10" stroke-dasharray="245 327" stroke-linecap="round" transform="rotate(-90 400 190)"/>
+<text x="383" y="186" fill="#EFF3F8" font-size="20" font-weight="bold">680</text>
+<text x="380" y="204" fill="#8E9AAD" font-size="9">ккал із 900</text>
+<rect x="322" y="262" width="156" height="44" rx="10" fill="#141B2E"/>
+<text x="334" y="280" fill="#8E9AAD" font-size="9">Кроки</text><text x="334" y="297" fill="#6FA8FF" font-size="14" font-weight="bold">8 412 / 10 000</text>
+<rect x="322" y="316" width="156" height="44" rx="10" fill="#141B2E"/>
+<text x="334" y="334" fill="#8E9AAD" font-size="9">Пульс</text><text x="334" y="351" fill="#FF7A59" font-size="14" font-weight="bold">132 уд/хв</text>
+<rect x="322" y="372" width="156" height="36" rx="18" fill="#FF7A59"/><text x="358" y="395" fill="#fff" font-size="12" font-weight="bold">Почати трен.</text>
+<text x="60" y="120" fill="#EFF3F8" font-size="26" font-weight="bold">FitPulse</text>
+<text x="60" y="150" fill="#8E9AAD" font-size="13">iOS + Android · 40 тис. встановлень</text>
+<rect x="60" y="180" width="150" height="50" rx="10" fill="#141B2E"/><text x="76" y="202" fill="#FF7A59" font-size="16" font-weight="bold">4.8 ★</text><text x="76" y="220" fill="#8E9AAD" font-size="10">App Store</text>
+<rect x="60" y="244" width="150" height="50" rx="10" fill="#141B2E"/><text x="76" y="266" fill="#FF7A59" font-size="16" font-weight="bold">92%</text><text x="76" y="284" fill="#8E9AAD" font-size="10">утримання 30 днів</text>
+</svg>

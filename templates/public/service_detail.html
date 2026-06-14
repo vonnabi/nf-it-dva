@@ -1,0 +1,60 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ service.title }} — {{ site.site_name }}{% endblock %}
+{% block description %}{{ service.short }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+  <span class="chip">{{ service.cat_label }}</span>
+  <h1>{{ service.icon }} {{ service.title }}</h1>
+  <p>{{ service.short }}</p>
+</div></section>
+
+<section class="section"><div class="container detail-grid">
+  <div>
+    <article class="prose">{{ service.description|linebreaks }}</article>
+
+    {% if service.includes_list %}
+    <h2 class="mt">{{ t.sd_includes }}</h2>
+    <ul class="includes">
+      {% for item in service.includes_list %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <h2 class="mt">{{ t.sd_how }}</h2>
+    <div class="steps">
+      <div class="step"><b>[01]</b><h3>{{ t.sd_s1_t }}</h3><p>{{ t.sd_s1_p }}</p></div>
+      <div class="step"><b>[02]</b><h3>{{ t.sd_s2_t }}</h3><p>{{ t.sd_s2_p }}</p></div>
+      <div class="step"><b>[03]</b><h3>{{ t.sd_s3_t }}</h3><p>{{ t.sd_s3_p }}</p></div>
+      <div class="step"><b>[04]</b><h3>{{ t.sd_s4_t }}</h3><p>{{ t.sd_s4_p }}</p></div>
+    </div>
+  </div>
+
+  <aside class="card card--sticky">
+    <h3>{{ t.sd_order }} «{{ service.title }}»</h3>
+    {% if service.price_from %}<p class="card__price">{{ t.sd_from }} {{ service.price_from }}</p>{% endif %}
+    {% if service.timeline %}<p class="aside-line">⏱ {{ t.sd_term }}: {{ service.timeline }}</p>{% endif %}
+    {% if service.tech_list %}
+    <div class="tech-chips">{% for tech in service.tech_list %}<span class="chip">{{ tech }}</span>{% endfor %}</div>
+    {% endif %}
+    <form method="post" action="{% url 'lead_submit' %}" class="form">
+      {% csrf_token %}
+      {{ form.name }}{{ form.phone }}{{ form.service.as_hidden }}
+      <button class="btn btn--primary btn--block">{{ t.sd_get_quote }}</button>
+    </form>
+    <p class="aside-note">{{ t.sd_aside_note }}</p>
+  </aside>
+</div></section>
+
+{% if cases %}
+<section class="section section--alt"><div class="container">
+  <div class="section__head"><h2>{{ t.sd_cases }}</h2></div>
+  <div class="grid grid--3">
+    {% for c in cases %}
+    <div class="card card--case">
+      {% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.title }}" width="800" height="450" loading="lazy">{% else %}<div class="card__cover">{{ c.title|first }}</div>{% endif %}
+      <div class="card__body"><h3>{{ c.title }}</h3><p>{{ c.result|default:c.description|truncatechars:90 }}</p></div>
+    </div>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ t.svc_head_title }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><h1>{{ t.svc_head_title }}</h1><p>{{ t.svc_head_lead }}</p></div></section>
+<section class="section"><div class="container">
+  <div class="services-grid services-grid--catalog">
+    {% for s in services %}
+    <a href="{% url 'service_detail' s.slug %}" class="service-tile service-tile--{{ s.category }}">
+      <div class="service-tile__visual">
+        <span class="service-tile__orb"></span>
+        <span class="service-tile__line service-tile__line--one"></span>
+        <span class="service-tile__line service-tile__line--two"></span>
+        <span class="service-tile__icon">{{ s.icon }}</span>
+        <span class="service-tile__signal"><i></i> {{ t.common_online }}</span>
+      </div>
+      <div class="service-tile__content">
+        <div class="service-tile__meta"><span>0{{ forloop.counter }}</span><span>{{ s.cat_label }}</span></div>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.short }}</p>
+        <div class="service-tile__tags">
+          {% for tech in s.tech_list|slice:":3" %}<span>{{ tech }}</span>{% endfor %}
+        </div>
+        <div class="service-tile__bottom">
+          {% if s.price_from %}<span><small>{{ t.common_start_from }}</small>{{ s.price_from }}</span>{% endif %}
+          <b>{{ t.common_more }} <i>↗</i></b>
+        </div>
+      </div>
+    </a>
+    {% empty %}<p>{{ t.svc_empty }}</p>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

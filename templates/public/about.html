@@ -1,0 +1,82 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ t.nav_about }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="inner-hero inner-hero--about">
+  <div class="container inner-hero__grid">
+    <div>
+      <span class="section-kicker">{{ t.ab_kicker }}</span>
+      <h1>{{ t.ab_title|safe }}</h1>
+      <p>{{ site.site_name }} {{ t.ab_lead }}</p>
+    </div>
+    <div class="about-orbit" aria-hidden="true">
+      <div class="about-orbit__core">
+        {% if site.logo %}
+        <img class="about-orbit__logo" src="{{ site.logo.url }}" alt="">
+        {% else %}
+        <span>NF</span>
+        {% endif %}
+        <small>{{ t.ab_team_system }}</small>
+      </div>
+      <i class="about-orbit__ring about-orbit__ring--one"></i>
+      <i class="about-orbit__ring about-orbit__ring--two"></i>
+      <b class="about-orbit__node about-orbit__node--one">UX</b>
+      <b class="about-orbit__node about-orbit__node--two">DEV</b>
+      <b class="about-orbit__node about-orbit__node--three">AI</b>
+    </div>
+  </div>
+</section>
+
+<section class="section about-story"><div class="container">
+  <div class="about-story__grid">
+    <article class="about-manifest">
+      <span class="about-manifest__num">{{ t.ab_m1_num }}</span>
+      <h2>{{ t.ab_m1_title|safe }}</h2>
+      <p>{{ t.ab_m1_p1 }}</p>
+      <p>{{ t.ab_m1_p2 }}</p>
+      <div class="about-principles">
+        <span><i>01</i> {{ t.ab_pr1 }}</span>
+        <span><i>02</i> {{ t.ab_pr2 }}</span>
+        <span><i>03</i> {{ t.ab_pr3 }}</span>
+      </div>
+    </article>
+    <aside class="about-metrics">
+      <div><b>120+</b><span>{{ t.ab_met1 }}</span><i style="--value:92%"></i></div>
+      <div><b>{{ t.hero_stat_years }}</b><span>{{ t.ab_met2 }}</span><i style="--value:78%"></i></div>
+      <div><b>96%</b><span>{{ t.ab_met3 }}</span><i style="--value:96%"></i></div>
+      <div><b>24/7</b><span>{{ t.ab_met4 }}</span><i style="--value:100%"></i></div>
+    </aside>
+  </div>
+</div></section>
+
+{% if team %}
+<section class="section team-section"><div class="container">
+  <div class="editorial-head">
+    <div><span class="section-kicker">{{ t.ab_team_kicker }}</span><h2>{{ t.ab_team_title|safe }}</h2></div>
+    <p>{{ t.ab_team_lead }}</p>
+  </div>
+  <div class="team-grid">
+    {% for u in team %}
+    <article class="team-card">
+      <div class="team-card__portrait team-card__portrait--{{ forloop.counter }}">
+        {% if u.avatar %}<img src="{{ u.avatar.url }}" alt="{{ u.display_name }}">{% else %}<span>{{ u.initials }}</span>{% endif %}
+        <i></i><i></i>
+      </div>
+      <div class="team-card__meta"><span>0{{ forloop.counter }}</span><small>NF / TEAM</small></div>
+      <h3>{{ u.display_name }}</h3>
+      <p>{{ u.position|default:t.common_specialist }}</p>
+      <div class="team-card__status"><i></i> {{ t.ab_in_team }}</div>
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+
+<section class="section values-section"><div class="container">
+  <div class="values-grid">
+    <div class="value-card value-card--lead"><span>{{ t.ab_val_kicker }}</span><h2>{{ t.ab_val_title|safe }}</h2></div>
+    <div class="value-card"><b>01</b><h3>{{ t.ab_val1_t }}</h3><p>{{ t.ab_val1_p }}</p></div>
+    <div class="value-card"><b>02</b><h3>{{ t.ab_val2_t }}</h3><p>{{ t.ab_val2_p }}</p></div>
+    <div class="value-card"><b>03</b><h3>{{ t.ab_val3_t }}</h3><p>{{ t.ab_val3_p }}</p></div>
+  </div>
+</div></section>
+{% endblock %}

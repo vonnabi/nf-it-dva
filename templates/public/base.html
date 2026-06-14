@@ -1,0 +1,119 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site.site_name }} — {{ site.tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.tagline }}{% endblock %}">
+  {% if site.logo %}
+  <link rel="icon" href="{{ site.logo.url }}">
+  {% else %}
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  {% endif %}
+  <meta name="theme-color" content="#070711">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="header">
+  <div class="container header__inner">
+    <a href="{% url 'home' %}" class="logo">
+      {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.site_name }}">{% else %}<span class="logo__mark"><i></i><i></i></span>{% endif %}
+      <span>{{ site.site_name }}</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="{% url 'services' %}">{{ t.nav_services }}</a>
+      <a href="{% url 'portfolio' %}">{{ t.nav_portfolio }}</a>
+      <a href="{% url 'about' %}">{{ t.nav_about }}</a>
+      <a href="{% url 'blog' %}">{{ t.nav_blog }}</a>
+      <a href="{% url 'contacts' %}">{{ t.nav_contacts }}</a>
+      <div class="nav__phones">
+        {% for p in site_phones %}<a class="nav__phone" href="tel:{{ p.tel_href }}">{{ p.number }}</a>{% endfor %}
+      </div>
+    </nav>
+    <div class="header__right">
+      {% if site_phones %}<a class="header__phone" href="tel:{{ site_phones.0.tel_href }}">{{ site_phones.0.number }}</a>{% endif %}
+      <details class="lang">
+        <summary class="lang__btn" aria-label="{{ t.common_language }}">
+          <span class="lang__flag">{{ current_lang_flag }}</span><span class="lang__code">{{ current_lang|upper }}</span><i class="lang__caret" aria-hidden="true">▾</i>
+        </summary>
+        <div class="lang__menu">
+          {% for code, name, flag in languages %}
+          <a class="lang__item{% if code == current_lang %} is-active{% endif %}" href="{% url 'set_language' %}?lang={{ code }}&next={{ request.get_full_path|urlencode }}">
+            <span class="lang__flag">{{ flag }}</span>{{ name }}
+          </a>
+          {% endfor %}
+        </div>
+      </details>
+      <a href="{% url 'dashboard' %}" class="btn btn--ghost btn--sm">{{ t.nav_cabinet }}</a>
+      <button class="burger" id="burger" aria-label="{{ t.common_menu }}"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+{% if messages %}<div class="toasts" aria-live="polite">{% for m in messages %}<div class="toast">{{ m }}</div>{% endfor %}</div>{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="container footer__marquee" aria-hidden="true">
+    <span>NF IT</span><i>DESIGN</i><span>DEVELOPMENT</span><i>AI</i>
+  </div>
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a href="{% url 'home' %}" class="logo logo--footer">
+        {% if site.logo %}<img src="{{ site.logo.url }}" alt="">{% else %}<span class="logo__mark"><i></i><i></i></span>{% endif %}
+        <span>{{ site.site_name }}</span>
+      </a>
+      <p class="footer__tagline">{{ site.tagline }}</p>
+      <div class="footer__status"><i></i> {{ t.footer_accepting }}</div>
+    </div>
+    <div class="footer__column">
+      <h4>{{ t.footer_sitemap }}</h4>
+      <a href="{% url 'services' %}"><span>{{ t.nav_services }}</span><i>↗</i></a>
+      <a href="{% url 'portfolio' %}"><span>{{ t.nav_portfolio }}</span><i>↗</i></a>
+      <a href="{% url 'about' %}"><span>{{ t.nav_about }}</span><i>↗</i></a>
+      <a href="{% url 'blog' %}"><span>{{ t.nav_blog }}</span><i>↗</i></a>
+    </div>
+    <div class="footer__column footer__contacts">
+      <h4>{{ t.footer_contacts }}</h4>
+      {% for p in site_phones %}<a href="tel:{{ p.tel_href }}">{{ p.number }}{% if p.label %} — {{ p.label }}{% endif %}</a>{% endfor %}
+      {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+      {% if site.address %}<span>{{ site.address }}</span>{% endif %}
+    </div>
+    <div class="footer__column">
+      <h4>{{ t.footer_connect }}</h4>
+      {% if site.telegram %}<a href="https://t.me/{{ site.telegram }}" target="_blank" rel="noopener"><span>Telegram</span><i>↗</i></a>{% endif %}
+      {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener"><span>WhatsApp</span><i>↗</i></a>{% endif %}
+      <a href="{% url 'dashboard' %}"><span>{{ t.nav_cabinet }}</span><i>↗</i></a>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>© {% now "Y" %} {{ site.site_name }}. {{ t.footer_rights }}</span>
+    <span>{{ t.footer_made }}</span>
+  </div>
+</footer>
+
+<script>
+  const burger = document.getElementById('burger'), nav = document.getElementById('nav');
+  burger.addEventListener('click', () => { nav.classList.toggle('open'); burger.classList.toggle('open'); });
+  document.querySelectorAll('.toast').forEach(t => setTimeout(() => t.classList.add('hide'), 4000));
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), {threshold: 0.1});
+  document.querySelectorAll('.grid .card').forEach(c => { c.classList.add('reveal'); io.observe(c); });
+  const heroVisual = document.querySelector('.hero-visual');
+  if (heroVisual && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroVisual.closest('.hero').addEventListener('pointermove', e => {
+      const r = heroVisual.getBoundingClientRect();
+      heroVisual.style.setProperty('--mx', `${(e.clientX - r.left - r.width / 2) * 0.018}px`);
+      heroVisual.style.setProperty('--my', `${(e.clientY - r.top - r.height / 2) * 0.018}px`);
+    });
+    heroVisual.closest('.hero').addEventListener('pointerleave', () => {
+      heroVisual.style.setProperty('--mx', '0px');
+      heroVisual.style.setProperty('--my', '0px');
+    });
+  }
+</script>
+</body>
+</html>

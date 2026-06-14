@@ -1,0 +1,32 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ post.title }} — {{ site.site_name }}{% endblock %}
+{% block description %}{{ post.excerpt }}{% endblock %}
+{% block content %}
+<section class="article-hero article-hero--{{ post.slug }}"><div class="container">
+  <a href="{% url 'blog' %}" class="article-back">{{ t.pd_back }}</a>
+  <div class="article-meta"><span>{{ post.created_at|date:"d.m.Y" }}</span><span>{{ t.bl_read_min }}</span>{% if post.author %}<span>{{ post.author.display_name }}</span>{% endif %}</div>
+  <h1>{{ post.title }}</h1>
+  <p>{{ post.excerpt }}</p>
+  <div class="blog-visual blog-visual--{{ post.slug }} article-hero__visual">
+    {% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.title }}">{% endif %}
+    <span>NF IT / JOURNAL</span><div class="blog-visual__device"><i></i><i></i><i></i></div>
+  </div>
+</div></section>
+<section class="section article-body"><div class="container article-layout">
+  <aside class="article-aside"><span>{{ t.pd_in_article }}</span><a href="#article">{{ t.pd_main_idea }}</a><a href="#more">{{ t.pd_read_also }}</a></aside>
+  <article class="prose article-prose" id="article">{{ post.content|linebreaks }}</article>
+</div></section>
+{% if more %}
+<section class="section related-posts" id="more"><div class="container">
+  <div class="editorial-head editorial-head--blog"><div><span class="section-kicker">{{ t.pd_continue }}</span><h2>{{ t.pd_read_also }}</h2></div></div>
+  <div class="articles-grid">
+    {% for p in more %}
+    <a href="{% url 'post_detail' p.slug %}" class="article-card article-card--{{ p.slug }}">
+      <div class="blog-visual blog-visual--{{ p.slug }}"><span>0{{ forloop.counter }}</span><div class="blog-visual__device"><i></i><i></i><i></i></div></div>
+      <div class="article-card__content"><div class="article-meta"><span>{{ p.created_at|date:"d.m.Y" }}</span></div><h3>{{ p.title }}</h3><p>{{ p.excerpt }}</p><b>{{ t.common_more }} <i>↗</i></b></div>
+    </a>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+{% endblock %}

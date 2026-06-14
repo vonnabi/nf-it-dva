@@ -1,0 +1,60 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ t.nav_blog }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="inner-hero inner-hero--blog">
+  <div class="container inner-hero__grid">
+    <div>
+      <span class="section-kicker">NF IT Journal</span>
+      <h1>{{ t.bl_title|safe }}</h1>
+      <p>{{ t.bl_lead }}</p>
+    </div>
+    <div class="blog-terminal" aria-hidden="true">
+      <div><i></i><i></i><i></i><span>journal.log</span></div>
+      <p><b>01</b> {{ t.bl_product_thinking }}</p>
+      <p><b>02</b> {{ t.bl_engineering_notes }}</p>
+      <p><b>03</b> {{ t.bl_design_systems }}</p>
+      <small>{{ t.bl_knowledge_status }}</small>
+    </div>
+  </div>
+</section>
+
+<section class="section blog-section"><div class="container">
+  {% if posts %}
+  {% with featured=posts.0 %}
+  <a href="{% url 'post_detail' featured.slug %}" class="featured-post featured-post--{{ featured.slug }}">
+    <div class="blog-visual blog-visual--{{ featured.slug }}">
+      {% if featured.image %}<img src="{{ featured.image.url }}" alt="{{ featured.title }}">{% endif %}
+      <span>{{ t.bl_featured }} / 01</span>
+      <div class="blog-visual__device"><i></i><i></i><i></i></div>
+    </div>
+    <div class="featured-post__content">
+      <div class="article-meta"><span>{{ featured.created_at|date:"d.m.Y" }}</span><span>{{ t.bl_read_min }}</span></div>
+      <h2>{{ featured.title }}</h2>
+      <p>{{ featured.excerpt }}</p>
+      <b>{{ t.bl_read_article }} <i>↗</i></b>
+    </div>
+  </a>
+  {% endwith %}
+
+  <div class="editorial-head editorial-head--blog">
+    <div><span class="section-kicker">{{ t.bl_all_kicker }}</span><h2>{{ t.bl_all_title }}</h2></div>
+    <p>{{ t.bl_all_lead }}</p>
+  </div>
+  <div class="articles-grid">
+    {% for p in posts %}
+    <a href="{% url 'post_detail' p.slug %}" class="article-card article-card--{{ p.slug }}">
+      <div class="blog-visual blog-visual--{{ p.slug }}">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.title }}">{% endif %}
+        <span>0{{ forloop.counter }}</span><div class="blog-visual__device"><i></i><i></i><i></i></div>
+      </div>
+      <div class="article-card__content">
+        <div class="article-meta"><span>{{ p.created_at|date:"d.m.Y" }}</span><span>NF Journal</span></div>
+        <h3>{{ p.title }}</h3><p>{{ p.excerpt }}</p>
+        <b>{{ t.common_more }} <i>↗</i></b>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}<p>{{ t.bl_empty }}</p>{% endif %}
+</div></section>
+{% endblock %}

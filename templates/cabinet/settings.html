@@ -1,0 +1,128 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Налаштування сайту{% endblock %}
+{% block heading %}Налаштування сайту{% endblock %}
+{% block content %}
+<div class="two-col">
+  <form method="post" enctype="multipart/form-data" class="card form">
+    {% csrf_token %}
+    <h3>Основне</h3>
+    <label>Назва сайту {{ form.site_name }}</label>
+    <label>Слоган {{ form.tagline }}</label>
+    <label>🌐 Мова сайту за замовчуванням {{ form.default_language }}
+      <span class="hint">Застосовується для нових відвідувачів; кожен може самостійно перемкнути мову у шапці сайту.</span>
+    </label>
+    <div class="form-field">
+      <label for="id_logo">Логотип</label>
+      {% if form.instance.logo %}
+      <div class="logo-field__current">
+        <img class="logo-preview" src="{{ form.instance.logo.url }}" alt="логотип">
+        <label class="photo-field__del" title="Видалити логотип">
+          <input type="checkbox" name="logo-clear" id="logo-clear_id">
+          <span aria-hidden="true">×</span>
+        </label>
+      </div>
+      {% endif %}
+      <div class="file-picker">
+        <input class="file-picker__input" type="file" name="logo" accept="image/*" id="id_logo">
+        <label class="file-picker__button" for="id_logo">
+          <span aria-hidden="true">+</span>
+          Обрати файл
+        </label>
+        <span class="file-picker__name" data-file-name>Новий файл не обрано</span>
+      </div>
+      {% if form.logo.errors %}<div class="alert">{{ form.logo.errors.0 }}</div>{% endif %}
+    </div>
+    <h3>Контакти</h3>
+    <label>Email {{ form.email }}</label>
+    <label>Адреса {{ form.address }}</label>
+    <div class="form-row">
+      <label>Telegram (без @) {{ form.telegram }}</label>
+      <label>WhatsApp (номер) {{ form.whatsapp }}</label>
+    </div>
+    <button class="btn btn--primary" type="submit">Зберегти</button>
+    <p class="hint">Зміни одразу з’являться на всьому сайті: у шапці, футері й контактах.</p>
+  </form>
+
+  <div class="card">
+    <h3>📞 Телефони на сайті</h3>
+    {% for p in phones %}
+    <form method="post" class="phone-row" onsubmit="return confirm('Видалити цей телефон із сайту?')">
+      {% csrf_token %}
+      <b>{{ p.number }}</b><span class="meta">{{ p.label }}</span>
+      <button name="delete_phone" value="{{ p.pk }}" class="del" title="Видалити">✕</button>
+    </form>
+    {% empty %}<p class="hint">Телефонів поки немає — додайте перший.</p>{% endfor %}
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ phone_form.number }}{{ phone_form.label }}
+      <button name="add_phone" value="1" class="btn btn--ghost" type="submit">+ Додати телефон</button>
+    </form>
+  </div>
+</div>
+
+<form method="post" class="card form" style="margin-top:16px">
+  {% csrf_token %}
+  <h3>🤖 AI-помічники</h3>
+  <p class="hint">Ключі та моделі для AI-помічників завдань і блогу. Без ключа помічники працюють в офлайн-режимі. Ключі зберігаються в БД і не відображаються у вихідному коді сторінки.</p>
+  <div class="ai-health">
+    <div class="ai-health__item">
+      <i class="{% if ai_status.claude.has_key and ai_status.claude.sdk %}is-ready{% endif %}"></i>
+      <span><b>Claude</b><small>
+        {% if not ai_status.claude.has_key %}офлайн: ключ не задано
+        {% elif not ai_status.claude.sdk %}ключ є, але SDK не встановлено
+        {% else %}готовий · {{ ai_status.claude.model }}{% endif %}
+      </small></span>
+    </div>
+    <div class="ai-health__item">
+      <i class="{% if ai_status.openai.has_key and ai_status.openai.sdk %}is-ready{% endif %}"></i>
+      <span><b>OpenAI</b><small>
+        {% if not ai_status.openai.has_key %}офлайн: ключ не задано
+        {% elif not ai_status.openai.sdk %}ключ є, але SDK не встановлено
+        {% else %}готовий · {{ ai_status.openai.model }}{% endif %}
+      </small></span>
+    </div>
+    <div class="ai-health__mode">
+      {% if ai_status.active_provider %}Активний: {{ ai_status.active_provider|upper }}
+      {% else %}Активний режим: OFFLINE{% endif %}
+    </div>
+  </div>
+  <label>Провайдер {{ ai_form.provider }}</label>
+  <div class="form-row ai-provider-row">
+    <label class="ai-provider-field">
+      <span class="ai-provider-title">Ключ Claude API <small>{% if ai_form.instance.has_claude_key %}задано ✓ — порожньо = не змінювати{% else %}не задано{% endif %}</small></span>
+      {{ ai_form.api_key }}
+      <span class="key-clear">{{ ai_form.clear_claude_key }} {{ ai_form.clear_claude_key.label }}</span>
+    </label>
+    <label class="ai-provider-field">
+      <span class="ai-provider-title">Модель Claude</span>
+      {{ ai_form.model }}
+      <span class="key-clear key-clear--placeholder" aria-hidden="true"></span>
+    </label>
+  </div>
+  <div class="form-row ai-provider-row">
+    <label class="ai-provider-field">
+      <span class="ai-provider-title">Ключ OpenAI API <small>{% if ai_form.instance.has_openai_key %}задано ✓ — порожньо = не змінювати{% else %}не задано{% endif %}</small></span>
+      {{ ai_form.openai_api_key }}
+      <span class="key-clear">{{ ai_form.clear_openai_key }} {{ ai_form.clear_openai_key.label }}</span>
+    </label>
+    <label class="ai-provider-field">
+      <span class="ai-provider-title">Модель OpenAI</span>
+      {{ ai_form.openai_model }}
+      <span class="key-clear key-clear--placeholder" aria-hidden="true"></span>
+    </label>
+  </div>
+  <label class="switch-row">
+    <span><b>Навичка: вебпошук новин</b><br><span class="meta">AI шукає свіжі новини в інтернеті для блогу (лише Claude)</span></span>
+    <span class="switch">{{ ai_form.web_search }}<i></i></span>
+  </label>
+  <label>Додаткові інструкції для AI {{ ai_form.extra_instructions }}</label>
+  <button name="ai_save" value="1" class="btn btn--primary" type="submit">Зберегти налаштування AI</button>
+  <p class="hint">Додаткові інструкції додаються до системного промпту всіх помічників: тон, стиль і правила.</p>
+</form>
+<form method="post" class="ai-test-actions">
+  {% csrf_token %}
+  <span class="hint">Перевірка виконує один короткий реальний запит і може використати невелику кількість токенів.</span>
+  <button name="ai_test" value="claude" class="btn btn--ghost" type="submit">Перевірити Claude</button>
+  <button name="ai_test" value="openai" class="btn btn--ghost" type="submit">Перевірити OpenAI</button>
+</form>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block heading %}{{ task.title }}{% if task.created_by_ai %} <span class="ai-badge">AI</span>{% endif %}{% endblock %}
+{% block content %}
+<div class="card task-head">
+  <span class="prio prio--{{ task.priority }}">{{ task.get_priority_display }}</span>
+  {% if task.deadline %}<span class="meta">до {{ task.deadline|date:"d.m.Y" }}</span>{% endif %}
+  <span class="meta">Загальний прогрес: <b>{{ task.total_progress }}%</b></span>
+  {% if task.description %}<p class="task-desc">{{ task.description|linebreaksbr }}</p>{% endif %}
+</div>
+
+{% for a in task.assignments.all %}
+<div class="card assignment">
+  <div class="assignment__head">
+    {% if a.employee.avatar %}<img class="avatar avatar--sm" src="{{ a.employee.avatar.url }}" alt="">{% else %}<div class="avatar avatar--sm">{{ a.employee.initials }}</div>{% endif %}
+    <div><b>{{ a.employee.display_name }}</b><span class="meta">{{ a.employee.position }}</span></div>
+    <div class="assignment__progress">
+      <div class="bar"><i style="width:{{ a.progress }}%"></i></div>
+      <span>{% if a.is_completed %}✅ виконано{% else %}{{ a.progress }}%{% endif %}</span>
+    </div>
+  </div>
+  <ul class="checklist checklist--readonly">
+    {% for item in a.items.all %}
+    <li class="{% if item.is_checked %}done{% endif %}"><span>{% if item.is_checked %}☑{% else %}☐{% endif %}</span> {{ item.text }}</li>
+    {% endfor %}
+  </ul>
+  {% if a.feedback.exists %}
+  <div class="thread">
+    {% for f in a.feedback.all %}
+    <div class="msg {% if f.author == user %}msg--mine{% endif %}"><b>{{ f.author.display_name }}:</b> {{ f.text }} <span class="meta">{{ f.created_at|date:"d.m H:i" }}</span></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <form method="post" class="form form--reply">
+    {% csrf_token %}
+    <input type="hidden" name="assignment" value="{{ a.pk }}">
+    <input type="text" name="text" aria-label="Відповідь працівнику" placeholder="Відповісти {{ a.employee.first_name|default:a.employee.username }}…">
+    <button class="btn btn--ghost btn--sm" type="submit">Надіслати</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}

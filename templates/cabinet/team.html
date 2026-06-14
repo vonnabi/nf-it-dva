@@ -1,0 +1,35 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Команда{% endblock %}
+{% block heading %}Команда{% endblock %}
+{% block content %}
+<div class="two-col">
+  <div>
+    {% for e in employees %}
+    <div class="card msg-row">
+      {% if e.avatar %}<img class="avatar avatar--sm" src="{{ e.avatar.url }}" alt="">{% else %}<div class="avatar avatar--sm">{{ e.initials }}</div>{% endif %}
+      <div class="msg-row__body">
+        <b>{{ e.display_name }}</b> <span class="meta">{{ e.position }} · логін: {{ e.username }}</span>
+        <p class="meta">Активних завдань: {{ e.assignments.count }}</p>
+      </div>
+      <div class="row-actions">
+        <a class="btn btn--ghost btn--sm" href="{% url 'employee_edit' e.pk %}">Змінити</a>
+        <form method="post" action="{% url 'employee_delete' e.pk %}"
+              onsubmit="return confirm('Видалити працівника {{ e.display_name|escapejs }}? Його завдання також буде видалено.')">
+          {% csrf_token %}
+          <button class="del" title="Видалити працівника" type="submit">✕</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}<div class="empty">Працівників поки немає.</div>{% endfor %}
+  </div>
+  <form method="post" enctype="multipart/form-data" class="card form">
+    {% csrf_token %}
+    <h3>+ Новий працівник</h3>
+    {% for field in form %}
+      {% if field.errors %}<div class="alert">{{ field.errors.0 }}</div>{% endif %}
+      <label>{{ field.label }} {{ field }}</label>
+    {% endfor %}
+    <button class="btn btn--primary" type="submit">Додати</button>
+  </form>
+</div>
+{% endblock %}

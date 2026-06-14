@@ -1,0 +1,30 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Блог{% endblock %}
+{% block heading %}Блог{% endblock %}
+{% block top_actions %}<a class="btn btn--primary" href="{% url 'blog_create' %}">+ Нова стаття</a>{% endblock %}
+{% block content %}
+<div>
+  {% for p in posts %}
+  <div class="card msg-row">
+    <div class="avatar avatar--sm">{% if p.created_by_ai %}AI{% else %}✍️{% endif %}</div>
+    <div class="msg-row__body">
+      <b>{{ p.title }}</b>
+      <span class="meta">{{ p.created_at|date:"d.m.Y" }} ·
+        {% if p.is_published %}<span class="dot dot--on"></span> опубліковано{% else %}<span class="dot dot--off"></span> чернетка{% endif %}
+        {% if p.created_by_ai %} · <span class="ai-badge">AI</span>{% endif %}</span>
+      <p class="meta">{{ p.excerpt }}</p>
+    </div>
+    <div class="row-actions">
+      <a class="btn btn--ghost btn--sm" href="{% url 'blog_edit' p.pk %}">Змінити</a>
+      <form method="post" action="{% url 'blog_delete' p.pk %}"
+            onsubmit="return confirm('Видалити статтю «{{ p.title|escapejs }}»?')">
+        {% csrf_token %}
+        <button class="del" title="Видалити статтю" type="submit">✕</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty">Статей поки немає. <a href="{% url 'blog_create' %}">Створіть першу</a> або згенеруйте новину в розділі «Автоблог».</div>
+  {% endfor %}
+</div>
+{% endblock %}

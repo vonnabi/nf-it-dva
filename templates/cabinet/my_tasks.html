@@ -1,0 +1,110 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Мої завдання{% endblock %}
+{% block heading %}Мої завдання{% endblock %}
+{% block content %}
+<form class="task-filters task-filters--employee" method="get">
+  <label class="task-search">
+    <span>⌕</span>
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Знайти завдання">
+  </label>
+  <select name="status" aria-label="Статус">
+    <option value="all" {% if filters.status == 'all' %}selected{% endif %}>Усі статуси</option>
+    <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Активні</option>
+    <option value="done" {% if filters.status == 'done' %}selected{% endif %}>Виконані</option>
+  </select>
+  <select name="priority" aria-label="Пріоритет">
+    <option value="">Будь-який пріоритет</option>
+    <option value="low" {% if filters.priority == 'low' %}selected{% endif %}>Низький</option>
+    <option value="medium" {% if filters.priority == 'medium' %}selected{% endif %}>Середній</option>
+    <option value="high" {% if filters.priority == 'high' %}selected{% endif %}>Високий</option>
+    <option value="urgent" {% if filters.priority == 'urgent' %}selected{% endif %}>Терміновий</option>
+  </select>
+  <button class="filter-submit" type="submit">Застосувати</button>
+  {% if filters.q or filters.priority or filters.status != 'all' %}
+    <a class="filter-reset" href="{% url 'my_tasks' %}">Скинути</a>
+  {% endif %}
+</form>
+
+<form method="post" action="{% url 'my_tasks_bulk_action' %}" class="bulk-form" id="employeeBulkForm">
+  {% csrf_token %}
+  <div class="task-list-head">
+    <label class="select-all">
+      <input type="checkbox" data-select-all>
+      <span class="bulk-check"></span>
+      <b>Обрати всі активні</b>
+    </label>
+    <span>{{ active|length }} активних</span>
+  </div>
+
+  <div class="bulk-actions" data-bulk-actions>
+    <span><b data-selected-count>0</b> обрано</span>
+    <button type="submit" class="bulk-action bulk-action--complete">✓ Позначити виконаними</button>
+  </div>
+
+  <div class="task-stack">
+    {% for a in active %}
+      <div class="task-select-row">
+        <label class="row-selector" title="Обрати завдання">
+          <input type="checkbox" name="assignments" value="{{ a.pk }}" data-task-check>
+          <span class="bulk-check"></span>
+        </label>
+        <a class="task-row {% if a.task.is_overdue %}task-row--overdue{% endif %}" href="{% url 'my_task_detail' a.pk %}">
+          <div class="task-row__main">
+            <b>{{ a.task.title }}</b>
+            <span class="task-row__meta">
+              <span class="prio prio--{{ a.task.priority }}">{{ a.task.get_priority_display }}</span>
+              {% if a.task.deadline %} · до {{ a.task.deadline|date:"d.m.Y" }}{% endif %}
+              · {{ a.items.count }} пунктів
+            </span>
+          </div>
+          <div class="task-row__progress"><div class="bar"><i style="width:{{ a.progress }}%"></i></div><span>{{ a.progress }}%</span></div>
+        </a>
+      </div>
+    {% empty %}
+      <div class="empty">Активних завдань за обраними фільтрами немає.</div>
+    {% endfor %}
+  </div>
+
+  {% if done %}
+    <details class="completed-menu" open>
+      <summary>
+        <span><i>✓</i> Виконані завдання</span>
+        <b>{{ done|length }}</b>
+      </summary>
+      <div class="completed-menu__body">
+        {% for a in done %}
+          <a class="task-row task-row--done" href="{% url 'my_task_detail' a.pk %}">
+            <div class="task-row__main">
+              <b>{{ a.task.title }}</b>
+              <span class="task-row__meta">виконано {{ a.completed_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <span class="task-row__check">✓</span>
+          </a>
+        {% endfor %}
+      </div>
+    </details>
+  {% endif %}
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const bulkForm = document.getElementById('employeeBulkForm');
+const taskChecks = [...bulkForm.querySelectorAll('[data-task-check]')];
+const selectAll = bulkForm.querySelector('[data-select-all]');
+const bulkActions = bulkForm.querySelector('[data-bulk-actions]');
+const selectedCount = bulkForm.querySelector('[data-selected-count]');
+
+function syncBulkActions() {
+  const checked = taskChecks.filter(input => input.checked).length;
+  selectedCount.textContent = checked;
+  bulkActions.classList.toggle('is-visible', checked > 0);
+  selectAll.checked = taskChecks.length > 0 && checked === taskChecks.length;
+  selectAll.indeterminate = checked > 0 && checked < taskChecks.length;
+}
+selectAll.addEventListener('change', () => {
+  taskChecks.forEach(input => { input.checked = selectAll.checked; });
+  syncBulkActions();
+});
+taskChecks.forEach(input => input.addEventListener('change', syncBulkActions));
+</script>
+{% endblock %}

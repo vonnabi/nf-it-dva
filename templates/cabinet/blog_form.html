@@ -1,0 +1,93 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}{% if mode == 'edit' %}Редагування статті{% else %}Нова стаття{% endif %}{% endblock %}
+{% block heading %}{% if mode == 'edit' %}Стаття{% else %}Нова стаття{% endif %}{% endblock %}
+{% block content %}
+<div class="two-col">
+  {% if mode == 'create' %}
+  <div class="card ai-panel">
+    <h3>✨ AI-помічник</h3>
+    <p class="hint">Опишіть тему — помічник напише статтю. Або натисніть «Знайти новину», і він підбере свіжу IT-новину. З ключем Claude API працює реальний вебпошук, без нього — офлайн-шаблон.</p>
+    <textarea id="aiPrompt" rows="3" placeholder="Наприклад: як ми обираємо стек для інтернет-магазину"></textarea>
+    <button class="btn btn--primary btn--block" id="aiTopic" type="button">Згенерувати за темою</button>
+    <button class="btn btn--ghost btn--block" id="aiNews" type="button" style="margin-top:8px">📰 Знайти новину</button>
+    <p class="hint" id="aiStatus"></p>
+  </div>
+  {% else %}
+  <div class="card">
+    <h3>Про цю статтю</h3>
+    <p class="meta">Слаг: <b>{{ post.slug }}</b></p>
+    {% if post.created_by_ai %}<p class="meta"><span class="ai-badge">AI</span> створено помічником</p>{% endif %}
+    {% if post.source_url %}<p class="meta">Джерело: <a href="{{ post.source_url }}" target="_blank" rel="noopener">посилання ↗</a></p>{% endif %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'post_detail' post.slug %}" target="_blank">Відкрити на сайті ↗</a>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="card form" id="postForm">
+    {% csrf_token %}
+    <input type="hidden" name="from_ai" id="fromAi" value="0">
+    <input type="hidden" name="source_url" id="sourceUrl" value="{{ post.source_url|default:'' }}">
+    {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <label>Заголовок
+      {% if form.title.errors %}<div class="alert">{{ form.title.errors.0 }}</div>{% endif %}
+      {{ form.title }}
+    </label>
+    <label>Анонс
+      {% if form.excerpt.errors %}<div class="alert">{{ form.excerpt.errors.0 }}</div>{% endif %}
+      {{ form.excerpt }}
+    </label>
+    <label>Текст статті
+      {% if form.content.errors %}<div class="alert">{{ form.content.errors.0 }}</div>{% endif %}
+      {{ form.content }}
+    </label>
+    <label>Обкладинка
+      {% if form.instance.image %}<img class="logo-preview" src="{{ form.instance.image.url }}" alt="обкладинка">{% endif %}
+      {{ form.image }}
+    </label>
+    <label class="switch-row">
+      <span><b>Опублікувати</b><br><span class="meta">Одразу з’явиться у блозі на сайті</span></span>
+      <span class="switch">{{ form.is_published }}<i></i></span>
+    </label>
+    <div class="row-actions">
+      <button class="btn btn--primary" type="submit">Зберегти</button>
+      <a class="btn btn--ghost" href="{% url 'blog_admin' %}">Скасувати</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if mode == 'create' %}
+<script>
+async function gen(mode) {
+  const status = document.getElementById('aiStatus');
+  const prompt = document.getElementById('aiPrompt').value.trim();
+  if (mode === 'topic' && !prompt) { status.textContent = 'Спочатку опишіть тему статті.'; return; }
+  document.getElementById('aiTopic').disabled = true;
+  document.getElementById('aiNews').disabled = true;
+  status.textContent = mode === 'news' ? 'Шукаю свіжу новину…' : 'Пишу статтю…';
+  try {
+    const r = await fetch('/cabinet/blog/generate/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value},
+      body: JSON.stringify({mode, prompt}),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Помилка');
+    const f = document.getElementById('postForm');
+    f.querySelector('[name=title]').value = d.title || '';
+    f.querySelector('[name=excerpt]').value = d.excerpt || '';
+    f.querySelector('[name=content]').value = d.content || '';
+    document.getElementById('fromAi').value = '1';
+    document.getElementById('sourceUrl').value = d.source_url || '';
+    const sourceLabel = {claude: 'Claude', openai: 'OpenAI'}[d.source];
+    status.textContent = sourceLabel
+      ? `Готово ✨ (підготував ${sourceLabel})`
+      : 'Готово в офлайн-режимі. Для реального пошуку новин налаштуйте Claude і вебпошук.';
+  } catch (e) { status.textContent = 'Помилка: ' + e.message; }
+  document.getElementById('aiTopic').disabled = false;
+  document.getElementById('aiNews').disabled = false;
+}
+document.getElementById('aiTopic').addEventListener('click', () => gen('topic'));
+document.getElementById('aiNews').addEventListener('click', () => gen('news'));
+</script>
+{% endif %}
+{% endblock %}

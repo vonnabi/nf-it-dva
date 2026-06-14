@@ -1,0 +1,141 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Нове завдання{% endblock %}
+{% block heading %}Нове завдання{% endblock %}
+{% block content %}
+<div class="two-col">
+  <!-- AI-помічник -->
+  <div class="card ai-panel">
+    <h3>AI-помічник</h3>
+    <p class="hint">Опишіть завдання своїми словами — помічник підготує заголовок, опис, чекліст, пріоритет і дедлайн.</p>
+    <textarea id="aiPrompt" rows="4" aria-label="Опис завдання для AI" placeholder="Наприклад: терміново оновити сайт клієнта «Альфа» до п’ятниці — замінити банери, перевірити форму заявки, викласти на сервер"></textarea>
+    <button class="btn btn--primary btn--block" id="aiBtn" type="button">Згенерувати завдання</button>
+    <p class="hint" id="aiStatus"></p>
+  </div>
+
+  <!-- Форма завдання -->
+  <form method="post" class="card form form--task" id="taskForm">
+    {% csrf_token %}
+    <input type="hidden" name="from_ai" id="fromAi" value="0">
+    {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <label>Заголовок {{ form.title }}</label>
+    <label>Опис {{ form.description }}</label>
+    <div class="form-row">
+      <label>Пріоритет {{ form.priority }}</label>
+      <label>Дедлайн {{ form.deadline }}</label>
+    </div>
+    <label>{{ form.checklist.label }} {{ form.checklist }}</label>
+    <fieldset class="who" id="recipientPicker">
+      <legend>Кому надіслати</legend>
+      <label class="recipient-all" for="{{ form.send_all.id_for_label }}">
+        {{ form.send_all }}
+        <span class="recipient-check" aria-hidden="true"></span>
+        <span class="recipient-all__copy">
+          <b>Усім працівникам</b>
+          <small>Завдання з’явиться у всієї активної команди</small>
+        </span>
+        <span class="recipient-count" id="recipientCount">0 обрано</span>
+      </label>
+      <div class="who__list">
+        {% for employee in form.employees %}
+          <label class="recipient-option" for="{{ employee.id_for_label }}">
+            {{ employee.tag }}
+            <span class="recipient-check" aria-hidden="true"></span>
+            <span>{{ employee.choice_label }}</span>
+          </label>
+        {% empty %}
+          <p class="who__empty">Спочатку додайте працівників у розділі «Команда».</p>
+        {% endfor %}
+      </div>
+      <p class="who__error" id="recipientError">Оберіть хоча б одного працівника.</p>
+    </fieldset>
+    <button class="task-submit" id="taskSubmit" type="submit">
+      <span>
+        <small>Створити й розіслати</small>
+        <b>Надіслати завдання</b>
+      </span>
+      <i aria-hidden="true">↗</i>
+    </button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const btn = document.getElementById('aiBtn'), status = document.getElementById('aiStatus');
+const taskForm = document.getElementById('taskForm');
+const recipientPicker = document.getElementById('recipientPicker');
+const sendAll = taskForm.querySelector('[name=send_all]');
+const employeeChecks = [...taskForm.querySelectorAll('[name=employees]')];
+const recipientCount = document.getElementById('recipientCount');
+const taskSubmit = document.getElementById('taskSubmit');
+
+function employeeWord(count) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (lastTwo >= 11 && lastTwo <= 14) return 'працівників';
+  if (last === 1) return 'працівник';
+  if (last >= 2 && last <= 4) return 'працівника';
+  return 'працівників';
+}
+
+function syncRecipients(showError = false) {
+  const selected = employeeChecks.filter(input => input.checked).length;
+  recipientCount.textContent = `${selected} ${employeeWord(selected)}`;
+  const isEmpty = !sendAll.checked && selected === 0;
+  recipientPicker.classList.toggle('who--error', showError && isEmpty);
+}
+
+sendAll.addEventListener('change', () => {
+  employeeChecks.forEach(input => { input.checked = sendAll.checked; });
+  syncRecipients(true);
+});
+
+employeeChecks.forEach(input => {
+  input.addEventListener('change', () => {
+    sendAll.checked = employeeChecks.length > 0 && employeeChecks.every(item => item.checked);
+    syncRecipients(true);
+  });
+});
+
+taskForm.addEventListener('submit', event => {
+  const hasRecipients = sendAll.checked || employeeChecks.some(input => input.checked);
+  if (!hasRecipients) {
+    event.preventDefault();
+    recipientPicker.classList.add('who--error');
+    recipientPicker.scrollIntoView({behavior: 'smooth', block: 'center'});
+    return;
+  }
+  taskSubmit.disabled = true;
+  taskSubmit.classList.add('is-loading');
+  taskSubmit.querySelector('b').textContent = 'Надсилаємо…';
+});
+
+syncRecipients(false);
+
+btn.addEventListener('click', async () => {
+  const prompt = document.getElementById('aiPrompt').value.trim();
+  if (!prompt) { status.textContent = 'Спочатку опишіть завдання.'; return; }
+  btn.disabled = true; status.textContent = 'Міркую…';
+  try {
+    const r = await fetch('/cabinet/assistant/generate/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value},
+      body: JSON.stringify({prompt})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Помилка');
+    const f = document.getElementById('taskForm');
+    f.querySelector('[name=title]').value = d.title;
+    f.querySelector('[name=description]').value = d.description;
+    f.querySelector('[name=priority]').value = d.priority;
+    if (d.deadline) f.querySelector('[name=deadline]').value = d.deadline;
+    f.querySelector('[name=checklist]').value = d.checklist.join('\n');
+    document.getElementById('fromAi').value = '1';
+    const sourceLabel = {claude: 'Claude', openai: 'OpenAI'}[d.source];
+    status.textContent = sourceLabel
+      ? `Готово! Завдання підготував ${sourceLabel} ✨`
+      : 'Готово в офлайн-режимі. Додайте ключ у налаштуваннях AI для повноцінної генерації.';
+  } catch (e) { status.textContent = 'Помилка: ' + e.message; }
+  btn.disabled = false;
+});
+</script>
+{% endblock %}

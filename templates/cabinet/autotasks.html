@@ -1,0 +1,49 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Автозавдання{% endblock %}
+{% block heading %}Автозавдання{% endblock %}
+{% block content %}
+<div class="two-col">
+  <form method="post" class="card form">
+    {% csrf_token %}
+    <label class="switch-row">
+      <span><b>Автоматичний розподіл завдань</b><br>
+      <span class="meta">У вказаний час кожен працівник автоматично отримає завдання</span></span>
+      <span class="switch">
+        <input type="checkbox" name="is_enabled" {% if s.is_enabled %}checked{% endif %}>
+        <i></i>
+      </span>
+    </label>
+    <div class="form-row">
+      <label>Завдань кожному працівнику
+        <select name="tasks_per_employee">
+          {% for i in '12345' %}<option value="{{ i }}" {% if s.tasks_per_employee|stringformat:'s' == i %}selected{% endif %}>{{ i }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Скільки разів на тиждень
+        <select name="times_per_week">
+          <option value="1" {% if s.times_per_week == 1 %}selected{% endif %}>1 раз</option>
+          <option value="2" {% if s.times_per_week == 2 %}selected{% endif %}>2 рази</option>
+          <option value="3" {% if s.times_per_week == 3 %}selected{% endif %}>3 рази</option>
+          <option value="7" {% if s.times_per_week == 7 %}selected{% endif %}>щодня</option>
+        </select>
+      </label>
+    </div>
+    <label>Час розподілу
+      <input type="time" name="run_time" value="{{ s.run_time|time:'H:i' }}">
+    </label>
+    <button class="btn btn--primary" type="submit">Зберегти</button>
+  </form>
+
+  <div class="card">
+    <h3>Стан</h3>
+    <p class="status-line">{% if s.is_enabled %}<span class="dot dot--on"></span> Увімкнено — розподіл {{ s.schedule_label }} о {{ s.run_time|time:'H:i' }}{% else %}<span class="dot dot--off"></span> Вимкнено{% endif %}</p>
+    {% if s.last_run_info %}<p class="meta">Останній розподіл: {{ s.last_run_info }}</p>
+    {% else %}<p class="meta">Розподілів ще не було.</p>{% endif %}
+    <form method="post" style="margin-top:16px">
+      {% csrf_token %}
+      <button name="run_now" value="1" class="btn btn--ghost">⚡ Розподілити завдання просто зараз</button>
+    </form>
+    <p class="hint">Завдання беруться з набору робочих шаблонів: перевірки сайтів, резервні копії, рев’ю коду, блог тощо. Кожне має чекліст і дедлайн та позначається значком <span class="ai-badge">AI</span>.</p>
+  </div>
+</div>
+{% endblock %}

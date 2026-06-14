@@ -1,0 +1,23 @@
+{% comment %}Поле фотографії: круглий попередній перегляд, видалення та вибір файлу.{% endcomment %}
+<div class="photo-field">
+  {% if form.instance.avatar %}
+  <div class="photo-field__current">
+    <img class="avatar-preview" src="{{ form.instance.avatar.url }}" alt="фото">
+    <label class="photo-field__del" title="Видалити фото">
+      <input type="checkbox" name="avatar-clear">
+      <span aria-hidden="true">×</span>
+    </label>
+  </div>
+  {% else %}
+  <div class="avatar-preview avatar-preview--empty">немає фото</div>
+  {% endif %}
+  <div class="file-picker">
+    <input class="file-picker__input" type="file" name="avatar" accept="image/*" id="id_avatar">
+    <label class="file-picker__button" for="id_avatar">
+      <span aria-hidden="true">+</span>
+      Вибрати файл
+    </label>
+    <span class="file-picker__name" data-file-name>Файл не вибрано</span>
+  </div>
+  {% if form.avatar.errors %}<div class="alert">{{ form.avatar.errors.0 }}</div>{% endif %}
+</div>
